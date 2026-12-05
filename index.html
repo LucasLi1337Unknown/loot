@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loot Goblin Sprint · Browser Arcade</title>
+<meta name="description" content="Catch five gold coins to open the goblin vault. Play Loot Goblin Sprint in your browser.">
+<meta property="og:title" content="Loot Goblin Sprint">
+<meta property="og:description" content="Five coins. One vault. Can you open it?">
+<style>
+:root{color-scheme:dark;--gold:#ffd45f;--ink:#161325;--muted:#c5bdd6}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 12%,#372453,transparent 50%),#120e1e;color:#fff9eb;font:17px system-ui}main,header{width:min(100% - 36px,1000px);margin:auto}header{padding:26px 0;border-bottom:1px solid #554467;color:var(--gold);font-weight:800;letter-spacing:.13em;font-size:13px}.hero{padding:clamp(36px,8vw,94px) 0;display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:center}h1{font-size:clamp(46px,8vw,92px);letter-spacing:-.075em;line-height:.92;margin:0 0 24px}h1 span{color:var(--gold)}p{color:var(--muted);line-height:1.55}button,.action{font:inherit;font-weight:800;border:0;border-radius:10px;padding:13px 19px;background:var(--gold);color:#21162b;cursor:pointer;text-decoration:none;display:inline-block}button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:4px}.panel{background:linear-gradient(145deg,#34254a,#211930);border:1px solid #635078;border-radius:22px;padding:22px;box-shadow:0 20px 40px #0a071585}.panel p{margin:0 0 14px}.vault{display:grid;place-items:center;min-height:255px;font-size:104px;background:radial-gradient(#604269,transparent 66%)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tile{min-height:65px;background:#433255;color:white;padding:4px;font-size:25px}.tile[data-coin]{background:var(--gold);color:#382500}.reveal{padding-bottom:35px}iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:15px;margin-block:14px}footer{border-top:1px solid #554467;padding:20px 0;color:var(--muted);font-size:13px}[hidden]{display:none!important}@media(max-width:670px){.hero{grid-template-columns:1fr}.vault{min-height:140px;font-size:72px}}
+</style>
+<header>LOOT GOBLIN ARCADE</header>
+<main><section class="hero"><div><h1>Loot Goblin <span>Sprint</span></h1><p>Catch five gold coins to open the goblin vault. There’s something legendary inside.</p><button id="start">Play the demo</button></div><div class="panel"><div class="vault" id="vault" aria-label="Locked vault">🔒</div><div id="game" hidden><p id="score" aria-live="polite">Coins 0 / 5</p><div class="grid" id="grid"></div></div></div></section>
+<section class="reveal" id="reveal" hidden><h2 id="win-title" tabindex="-1">Vault unlocked 🎉</h2><p>You just got Rickrolled by a goblin.</p><div id="video"></div><a class="action" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer">Watch on YouTube</a> <button id="retry">Play again</button></section>
+<footer>An indie browser mini-game</footer></main>
+<script>
+const get = id => document.getElementById(id);
+const grid = get('grid');
+let coins = 0;
+let position = -1;
+const tiles = Array.from({length: 9}, (_, index) => {
+  const tile = document.createElement('button');
+  tile.className = 'tile';
+  tile.addEventListener('click', () => collect(index));
+  grid.append(tile);
+  return tile;
+});
+function placeCoin() {
+  const previous = position;
+  do { position = Math.floor(Math.random() * tiles.length); } while (position === previous);
+  tiles.forEach((tile, index) => {
+    const hasCoin = index === position;
+    tile.toggleAttribute('data-coin', hasCoin);
+    tile.textContent = hasCoin ? '🪙' : '·';
+    tile.disabled = !hasCoin;
+    tile.setAttribute('aria-label', hasCoin ? 'Collect coin' : 'Empty tile');
+  });
+  tiles[position].focus();
+}
+function start() {
+  coins = 0;
+  get('score').textContent = 'Coins 0 / 5';
+  get('video').replaceChildren();
+  get('reveal').hidden = true;
+  get('vault').hidden = true;
+  get('game').hidden = false;
+  placeCoin();
+}
+function collect(index) {
+  if (index !== position || coins >= 5) return;
+  coins += 1;
+  get('score').textContent = 'Coins ' + coins + ' / 5';
+  if (coins < 5) { placeCoin(); return; }
+  tiles[position].disabled = true;
+  const video = document.createElement('iframe');
+  video.src = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1';
+  video.title = 'Rick Astley — Never Gonna Give You Up';
+  video.allow = 'autoplay; encrypted-media; picture-in-picture';
+  video.allowFullscreen = true;
+  get('video').append(video);
+  get('reveal').hidden = false;
+  get('win-title').focus();
+}
+get('start').addEventListener('click', start);
+get('retry').addEventListener('click', start);
+</script></html>
